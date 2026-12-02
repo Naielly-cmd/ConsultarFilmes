@@ -11,7 +11,7 @@ class Filme {
     required this.poster,
   });
 
-  factory Filme.fromJson(Map<String, dynamic> json) {
+  factory Filme.fromJson(Map<String, dynamic> json){
     return Filme(
       titulo: json['Title'] ?? '',
       ano: json['Year'] ?? '',

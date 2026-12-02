@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/filme.dart';
-import '../service/consultarFilme.dart';
+import '../service/omdb_service.dart';
 
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
@@ -10,47 +10,30 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  final TextEditingController controller =
-      TextEditingController();
-
+  final TextEditingController controller = TextEditingController();
   final OmdbService service = OmdbService();
-
   List<Filme> filmes = [];
-
   bool carregando = false;
 
   Future<void> pesquisar() async {
-  setState(() {
-    carregando = true;
-    filmes = [];
-  });
+    setState(() {
+      carregando = true;
+    });
 
-  try {
     filmes = await service.buscarFilmes(
-      controller.text.trim(),
+      controller.text,
     );
-  } catch (e) {
-    print('Erro: $e');
 
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erro: $e')),
-      );
-    }
+    setState(() {
+      carregando = false;
+    });
   }
-
-  if (!mounted) return;
-
-  setState(() {
-    carregando = false;
-  });
-}
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text("Buscar Filmes"),
+        title: const Text('Buscar Filmes'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(12),
@@ -69,18 +52,14 @@ class _HomePageState extends State<HomePage> {
                 ),
               ),
             ),
-
             const SizedBox(height: 15),
-
             if (carregando)
               const CircularProgressIndicator(),
-
             Expanded(
               child: ListView.builder(
                 itemCount: filmes.length,
                 itemBuilder: (context, index) {
                   final filme = filmes[index];
-
                   return Card(
                     elevation: 4,
                     margin: const EdgeInsets.only(
@@ -89,8 +68,7 @@ class _HomePageState extends State<HomePage> {
                     child: Padding(
                       padding: const EdgeInsets.all(10),
                       child: Row(
-                        crossAxisAlignment:
-                            CrossAxisAlignment.start,
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Image.network(
                             filme.poster != 'N/A'
@@ -100,13 +78,10 @@ class _HomePageState extends State<HomePage> {
                             height: 150,
                             fit: BoxFit.cover,
                           ),
-
                           const SizedBox(width: 10),
-
                           Expanded(
                             child: Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   filme.titulo,
@@ -115,13 +90,11 @@ class _HomePageState extends State<HomePage> {
                                     fontWeight: FontWeight.bold,
                                   ),
                                 ),
-
                                 const SizedBox(height: 5),
-
-                                Text('Ano: ${filme.ano}'),
-
+                                Text(
+                                  'Ano: ${filme.ano}',
+                                ),
                                 const SizedBox(height: 10),
-
                                 Text(
                                   filme.descricao,
                                   maxLines: 5,
